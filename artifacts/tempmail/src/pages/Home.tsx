@@ -137,7 +137,7 @@ export default function Home() {
 
       {/* Hero */}
       <main className="flex-1 w-full">
-        <div className="max-w-5xl mx-auto px-4 sm:px-6 py-12 space-y-8">
+        <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-4 sm:py-12 space-y-8">
 
           {/* Hero section */}
           <div className="text-center space-y-3 pb-4">
@@ -253,7 +253,7 @@ export default function Home() {
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
-                  className="py-20 flex flex-col items-center justify-center text-center gap-4 px-6"
+                  className="py-10 sm:py-16 flex flex-col items-center justify-center text-center gap-4 px-6"
                 >
                   <div className="w-16 h-16 rounded-2xl bg-primary/8 flex items-center justify-center">
                     <Mail className="w-7 h-7 text-primary/60" />
@@ -309,12 +309,12 @@ export default function Home() {
 
           {/* Feature pills — desktop: pill badges with icons; mobile: inline text with separators */}
           {/* Mobile layout */}
-          <div className="flex sm:hidden items-center justify-center gap-3 pt-2 text-xs text-muted-foreground">
-            <span>Instant delivery</span>
+          <div className="flex sm:hidden items-center justify-center gap-2 pt-0 text-xs text-muted-foreground whitespace-nowrap">
+            <span>Instant</span>
             <span className="text-border">|</span>
-            <span>No registration needed</span>
+            <span>No signup</span>
             <span className="text-border">|</span>
-            <span>Auto-refreshes every 10s</span>
+            <span>Auto-refresh 10s</span>
           </div>
           {/* Desktop layout */}
           <div className="hidden sm:flex flex-wrap justify-center gap-3 pt-2">
