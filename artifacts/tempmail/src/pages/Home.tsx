@@ -1,7 +1,10 @@
 import { useState } from "react";
 import { format } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
-import { Copy, RefreshCw, Mail, Clock, Inbox, ChevronRight, Check, Shield, Zap } from "lucide-react";
+import {
+  Copy, RefreshCw, Mail, Clock, Inbox, ChevronRight, Check,
+  Shield, Zap, Shuffle, Pencil, Trash2, Plus, Minus, MoreHorizontal, X,
+} from "lucide-react";
 import {
   useGenerateTag,
   useGetInbox,
@@ -19,14 +22,10 @@ import { useQueryClient } from "@tanstack/react-query";
 function TempMailLogo() {
   return (
     <div className="flex items-center gap-3">
-      {/* Custom SVG logo mark */}
       <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
         <rect width="36" height="36" rx="10" fill="hsl(238 84% 67%)" />
-        {/* Envelope body */}
         <rect x="7" y="11" width="22" height="15" rx="2.5" fill="white" fillOpacity="0.95" />
-        {/* Envelope flap / V crease */}
         <path d="M7 13.5L18 20.5L29 13.5" stroke="hsl(238 84% 67%)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        {/* Small sparkle dot top-right */}
         <circle cx="27" cy="10" r="3" fill="hsl(238 84% 85%)" />
         <circle cx="27" cy="10" r="1.5" fill="white" />
       </svg>
@@ -44,7 +43,6 @@ function copyToClipboard(text: string): Promise<boolean> {
   if (navigator.clipboard && window.isSecureContext) {
     return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
   }
-  // Fallback for non-secure contexts
   const textarea = document.createElement("textarea");
   textarea.value = text;
   textarea.style.position = "fixed";
@@ -58,11 +56,76 @@ function copyToClipboard(text: string): Promise<boolean> {
   return Promise.resolve(ok);
 }
 
+const FAQ_ITEMS = [
+  {
+    q: "What is a temporary email address?",
+    a: "A temporary email address is a disposable inbox that lets you receive emails without revealing your real email. It's perfect for signups, trials, and avoiding spam.",
+  },
+  {
+    q: "How long does the inbox last?",
+    a: "The inbox is tied to your session. As long as you keep the page open, your address stays active. Closing or generating a new address clears the inbox.",
+  },
+  {
+    q: "Can I send emails from this address?",
+    a: "No — tempmail is receive-only. You can only receive emails sent to your temporary address.",
+  },
+  {
+    q: "What does 'Change' do?",
+    a: "Change lets you set a custom tag for your email address. For example, typing 'mytest' gives you esl4f.mytest@inbox.testmail.app.",
+  },
+  {
+    q: "What does 'Delete' do?",
+    a: "Delete clears your current inbox and generates a completely fresh address, removing access to all previous emails.",
+  },
+  {
+    q: "Is my data private?",
+    a: "Yes. We do not store any emails on our servers. Emails are fetched directly from testmail.app's API and displayed in your browser.",
+  },
+  {
+    q: "Can I use this on my phone?",
+    a: "Absolutely. The site is fully responsive and works great on all mobile devices.",
+  },
+];
+
+function FaqItem({ q, a }: { q: string; a: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="border-b border-border last:border-0">
+      <button
+        className="w-full flex items-center justify-between gap-4 py-4 text-left"
+        onClick={() => setOpen((v) => !v)}
+        data-testid={`faq-${q.slice(0, 20)}`}
+      >
+        <span className="font-medium text-foreground text-sm sm:text-base">{q}</span>
+        <span className="shrink-0 w-6 h-6 rounded-full border border-border flex items-center justify-center text-muted-foreground transition-colors hover:border-primary hover:text-primary">
+          {open ? <Minus className="w-3.5 h-3.5" /> : <Plus className="w-3.5 h-3.5" />}
+        </span>
+      </button>
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            key="answer"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden"
+          >
+            <p className="pb-4 text-sm text-muted-foreground leading-relaxed">{a}</p>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
 export default function Home() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [copied, setCopied] = useState(false);
   const [selectedEmailId, setSelectedEmailId] = useState<string | null>(null);
+  const [customTagInput, setCustomTagInput] = useState("");
+  const [showChangeInput, setShowChangeInput] = useState(false);
 
   const { data: tagData, isPending: isGenerating, refetch: generateNewTag } = useGenerateTag({
     query: { staleTime: Infinity, refetchOnWindowFocus: false, queryKey: getGenerateTagQueryKey() },
@@ -74,6 +137,8 @@ export default function Home() {
   const { data: namespaceData } = useGetNamespace({
     query: { staleTime: Infinity, refetchOnWindowFocus: false, queryKey: getGetNamespaceQueryKey() },
   });
+
+  const namespace = namespaceData?.namespace ?? "esl4f";
 
   const {
     data: inboxData,
@@ -104,21 +169,71 @@ export default function Home() {
   };
 
   const handleManualRefresh = () => {
-    if (tag) {
-      refetchInbox();
-    }
+    if (tag) refetchInbox();
   };
 
-  const handleGenerateNew = () => {
-    generateNewTag();
+  const handleRandom = () => {
     queryClient.removeQueries({ queryKey: getGetInboxQueryKey({ tag: tag || "" }) });
-    toast({ title: "New address generated", description: "Your previous inbox is now inaccessible." });
+    generateNewTag();
+    toast({ title: "New random address generated" });
   };
+
+  const handleDelete = () => {
+    queryClient.removeQueries({ queryKey: getGetInboxQueryKey({ tag: tag || "" }) });
+    generateNewTag();
+    toast({ title: "Inbox deleted", description: "A fresh address has been generated." });
+  };
+
+  const handleChangeSubmit = () => {
+    const trimmed = customTagInput.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!trimmed) {
+      toast({ title: "Enter a valid tag", description: "Only letters and numbers allowed." });
+      return;
+    }
+    queryClient.removeQueries({ queryKey: getGetInboxQueryKey({ tag: tag || "" }) });
+    // Override the tag by manually setting the query cache
+    const newEmail = `${namespace}.${trimmed}@inbox.testmail.app`;
+    queryClient.setQueryData(getGenerateTagQueryKey(), { tag: trimmed, email: newEmail });
+    setShowChangeInput(false);
+    setCustomTagInput("");
+    toast({ title: "Address changed", description: newEmail });
+  };
+
+  const actions = [
+    {
+      icon: copied ? Check : Copy,
+      label: copied ? "Copied!" : "Copy",
+      onClick: handleCopy,
+      disabled: !emailAddress || isGenerating,
+      testId: "button-copy-address",
+    },
+    {
+      icon: Shuffle,
+      label: "Random",
+      onClick: handleRandom,
+      disabled: isGenerating,
+      testId: "button-random-address",
+    },
+    {
+      icon: Pencil,
+      label: "Change",
+      onClick: () => setShowChangeInput((v) => !v),
+      disabled: isGenerating,
+      testId: "button-change-address",
+    },
+    {
+      icon: Trash2,
+      label: "Delete",
+      onClick: handleDelete,
+      disabled: isGenerating,
+      testId: "button-delete-address",
+      danger: true,
+    },
+  ];
 
   return (
     <div className="min-h-screen w-full bg-background text-foreground flex flex-col">
 
-      {/* Subtle top gradient accent */}
       <div className="h-1 w-full bg-gradient-to-r from-primary via-indigo-400 to-violet-400" />
 
       {/* Navbar */}
@@ -135,11 +250,10 @@ export default function Home() {
         </div>
       </header>
 
-      {/* Hero */}
       <main className="flex-1 w-full">
         <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-10 pb-4 sm:py-12 space-y-8">
 
-          {/* Hero section */}
+          {/* Hero */}
           <div className="text-center space-y-3 pb-4">
             <h1 className="text-4xl sm:text-5xl font-extrabold tracking-tight text-foreground">
               Disposable email,{" "}
@@ -152,7 +266,7 @@ export default function Home() {
 
           {/* Address card */}
           <div className="rounded-2xl border border-border bg-white shadow-sm overflow-hidden">
-            <div className="bg-gradient-to-br from-primary/5 to-violet-50 p-8 flex flex-col items-center text-center gap-5">
+            <div className="bg-gradient-to-br from-primary/5 to-violet-50 px-6 pt-8 pb-6 flex flex-col items-center text-center gap-5">
               <p className="text-xs font-semibold uppercase tracking-widest text-primary">
                 Your temporary address
               </p>
@@ -171,40 +285,68 @@ export default function Home() {
                 </motion.div>
               )}
 
-              <div className="flex flex-col sm:flex-row items-center gap-3 w-full sm:w-auto">
-                <Button
-                  size="lg"
-                  className="w-full sm:w-auto px-8 font-semibold shadow-sm"
-                  onClick={handleCopy}
-                  disabled={!emailAddress || isGenerating}
-                  data-testid="button-copy-address"
-                >
-                  {copied ? (
-                    <><Check className="w-4 h-4 mr-2" /> Copied!</>
-                  ) : (
-                    <><Copy className="w-4 h-4 mr-2" /> Copy Address</>
-                  )}
-                </Button>
-                <Button
-                  size="lg"
-                  variant="outline"
-                  className="w-full sm:w-auto font-semibold"
-                  onClick={handleGenerateNew}
-                  disabled={isGenerating}
-                  data-testid="button-generate-new"
-                >
-                  {isGenerating
-                    ? <RefreshCw className="w-4 h-4 mr-2 animate-spin" />
-                    : <RefreshCw className="w-4 h-4 mr-2" />}
-                  New Address
-                </Button>
+              {/* Action toolbar */}
+              <div className="flex items-center gap-1 sm:gap-2 bg-white border border-border rounded-xl px-3 py-2 shadow-sm">
+                {actions.map(({ icon: Icon, label, onClick, disabled, testId, danger }) => (
+                  <button
+                    key={label}
+                    onClick={onClick}
+                    disabled={disabled}
+                    data-testid={testId}
+                    className={`flex flex-col items-center gap-1 px-3 sm:px-4 py-1.5 rounded-lg text-xs font-medium transition-colors disabled:opacity-40 disabled:cursor-not-allowed
+                      ${danger
+                        ? "text-destructive hover:bg-destructive/10"
+                        : "text-muted-foreground hover:bg-muted hover:text-foreground"
+                      }`}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span>{label}</span>
+                  </button>
+                ))}
               </div>
             </div>
+
+            {/* Change address inline input */}
+            <AnimatePresence>
+              {showChangeInput && (
+                <motion.div
+                  initial={{ height: 0, opacity: 0 }}
+                  animate={{ height: "auto", opacity: 1 }}
+                  exit={{ height: 0, opacity: 0 }}
+                  transition={{ duration: 0.18 }}
+                  className="overflow-hidden border-t border-border"
+                >
+                  <div className="px-6 py-4 bg-muted/30 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                    <div className="flex-1 flex items-center gap-2 bg-white border border-border rounded-lg px-3 py-2 w-full sm:w-auto">
+                      <span className="text-xs text-muted-foreground font-mono shrink-0">{namespace}.</span>
+                      <input
+                        autoFocus
+                        type="text"
+                        placeholder="your-custom-tag"
+                        value={customTagInput}
+                        onChange={(e) => setCustomTagInput(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && handleChangeSubmit()}
+                        className="flex-1 text-sm font-mono outline-none bg-transparent text-foreground placeholder:text-muted-foreground min-w-0"
+                        data-testid="input-custom-tag"
+                      />
+                      <span className="text-xs text-muted-foreground font-mono shrink-0">@inbox.testmail.app</span>
+                    </div>
+                    <div className="flex gap-2 w-full sm:w-auto">
+                      <Button size="sm" onClick={handleChangeSubmit} className="flex-1 sm:flex-none" data-testid="button-change-submit">
+                        Apply
+                      </Button>
+                      <Button size="sm" variant="ghost" onClick={() => { setShowChangeInput(false); setCustomTagInput(""); }} data-testid="button-change-cancel">
+                        <X className="w-4 h-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
           </div>
 
           {/* Inbox section */}
           <div className="rounded-2xl border border-border bg-white shadow-sm overflow-hidden">
-            {/* Inbox header */}
             <div className="flex items-center justify-between px-6 py-4 border-b border-border">
               <div className="flex items-center gap-2">
                 <Inbox className="w-5 h-5 text-primary" />
@@ -236,7 +378,6 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Inbox body */}
             <div className="divide-y divide-border">
               {isInboxPending && !!tag ? (
                 Array.from({ length: 3 }).map((_, i) => (
@@ -286,12 +427,8 @@ export default function Home() {
                           {email.from.charAt(0).toUpperCase()}
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="font-semibold text-foreground text-sm truncate">
-                            {email.from}
-                          </p>
-                          <p className="text-sm text-muted-foreground truncate">
-                            {email.subject || "No Subject"}
-                          </p>
+                          <p className="font-semibold text-foreground text-sm truncate">{email.from}</p>
+                          <p className="text-sm text-muted-foreground truncate">{email.subject || "No Subject"}</p>
                         </div>
                         <div className="flex items-center gap-2 shrink-0">
                           <span className="text-xs text-muted-foreground hidden sm:block">
@@ -307,8 +444,7 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Feature pills — desktop: pill badges with icons; mobile: inline text with separators */}
-          {/* Mobile layout */}
+          {/* Feature pills */}
           <div className="flex sm:hidden items-center justify-center gap-2 pt-0 text-xs text-muted-foreground whitespace-nowrap">
             <span>Instant</span>
             <span className="text-border">|</span>
@@ -316,7 +452,6 @@ export default function Home() {
             <span className="text-border">|</span>
             <span>Auto-refresh 10s</span>
           </div>
-          {/* Desktop layout */}
           <div className="hidden sm:flex flex-wrap justify-center gap-3 pt-2">
             {[
               { icon: Zap, label: "Instant delivery" },
@@ -329,6 +464,17 @@ export default function Home() {
               </div>
             ))}
           </div>
+
+          {/* FAQ section */}
+          <div className="pt-4">
+            <h2 className="text-2xl font-bold text-foreground mb-6">Frequently asked questions</h2>
+            <div className="rounded-2xl border border-border bg-white shadow-sm px-6 divide-y divide-border">
+              {FAQ_ITEMS.map((item) => (
+                <FaqItem key={item.q} q={item.q} a={item.a} />
+              ))}
+            </div>
+          </div>
+
         </div>
       </main>
 
