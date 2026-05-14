@@ -307,8 +307,17 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Feature pills */}
-          <div className="flex flex-wrap justify-center gap-3 pt-2">
+          {/* Feature pills — desktop: pill badges with icons; mobile: inline text with separators */}
+          {/* Mobile layout */}
+          <div className="flex sm:hidden items-center justify-center gap-3 pt-2 text-xs text-muted-foreground">
+            <span>Instant delivery</span>
+            <span className="text-border">|</span>
+            <span>No registration needed</span>
+            <span className="text-border">|</span>
+            <span>Auto-refreshes every 10s</span>
+          </div>
+          {/* Desktop layout */}
+          <div className="hidden sm:flex flex-wrap justify-center gap-3 pt-2">
             {[
               { icon: Zap, label: "Instant delivery" },
               { icon: Shield, label: "No registration needed" },
