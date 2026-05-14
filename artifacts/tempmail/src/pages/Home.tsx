@@ -74,16 +74,8 @@ const FAQ_ITEMS = [
     a: "Change lets you set a custom tag for your email address. For example, typing 'mytest' gives you esl4f.mytest@inbox.testmail.app.",
   },
   {
-    q: "What does 'Delete' do?",
-    a: "Delete clears your current inbox and generates a completely fresh address, removing access to all previous emails.",
-  },
-  {
     q: "Is my data private?",
     a: "Yes. We do not store any emails on our servers. Emails are fetched directly from testmail.app's API and displayed in your browser.",
-  },
-  {
-    q: "Can I use this on my phone?",
-    a: "Absolutely. The site is fully responsive and works great on all mobile devices.",
   },
 ];
 
