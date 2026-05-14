@@ -62,52 +62,52 @@
 }
 
 :root {
-  /* Light mode — clean white + indigo brand */
-  --background: 210 40% 98%;
-  --foreground: 222 47% 11%;
+  /* Luminous Clarity — light blue-white with deep blue primary */
+  --background: 232 100% 99%;
+  --foreground: 214 62% 11%;
 
-  --border: 214 32% 91%;
-  --input: 214 32% 91%;
-  --ring: 238 84% 67%;
+  --border: 220 60% 92%;
+  --input: 220 60% 92%;
+  --ring: 222 100% 39%;
 
   --card: 0 0% 100%;
-  --card-foreground: 222 47% 11%;
-  --card-border: 214 32% 91%;
+  --card-foreground: 214 62% 11%;
+  --card-border: 222 80% 92%;
 
   --popover: 0 0% 100%;
-  --popover-foreground: 222 47% 11%;
-  --popover-border: 214 32% 91%;
+  --popover-foreground: 214 62% 11%;
+  --popover-border: 222 80% 92%;
 
-  --primary: 238 84% 67%;
+  --primary: 222 100% 39%;
   --primary-foreground: 0 0% 100%;
-  --primary-border: hsl(238 84% 67%);
+  --primary-border: hsl(222 100% 39%);
 
-  --secondary: 210 40% 96%;
-  --secondary-foreground: 222 47% 11%;
-  --secondary-border: hsl(214 32% 91%);
+  --secondary: 200 100% 26%;
+  --secondary-foreground: 0 0% 100%;
+  --secondary-border: hsl(200 100% 26%);
 
-  --muted: 210 40% 96%;
-  --muted-foreground: 215 16% 47%;
-  --muted-border: hsl(214 32% 91%);
+  --muted: 226 100% 97%;
+  --muted-foreground: 225 18% 40%;
+  --muted-border: hsl(220 60% 92%);
 
-  --accent: 238 84% 96%;
-  --accent-foreground: 238 84% 40%;
-  --accent-border: hsl(238 84% 85%);
+  --accent: 222 82% 94%;
+  --accent-foreground: 222 100% 39%;
+  --accent-border: hsl(222 60% 85%);
 
   --destructive: 0 84% 60%;
   --destructive-foreground: 0 0% 100%;
   --destructive-border: hsl(0 84% 60%);
 
   --sidebar: 0 0% 100%;
-  --sidebar-foreground: 222 47% 11%;
-  --sidebar-border: 214 32% 91%;
-  --sidebar-primary: 238 84% 67%;
+  --sidebar-foreground: 214 62% 11%;
+  --sidebar-border: 220 60% 92%;
+  --sidebar-primary: 222 100% 39%;
   --sidebar-primary-foreground: 0 0% 100%;
-  --sidebar-primary-border: hsl(238 84% 67%);
-  --sidebar-accent: 210 40% 96%;
-  --sidebar-accent-foreground: 222 47% 11%;
-  --sidebar-accent-border: hsl(214 32% 91%);
-  --sidebar-ring: 238 84% 67%;
+  --sidebar-primary-border: hsl(222 100% 39%);
+  --sidebar-accent: 226 100% 97%;
+  --sidebar-accent-foreground: 214 62% 11%;
+  --sidebar-accent-border: hsl(220 60% 92%);
+  --sidebar-ring: 222 100% 39%;
 
   --app-font-sans: 'Inter', sans-serif;
   --app-font-serif: Georgia, serif;
@@ -116,27 +116,27 @@
 }
 
 .dark {
-  --background: 222 47% 11%;
-  --foreground: 210 40% 98%;
-  --border: 217 33% 18%;
-  --input: 217 33% 18%;
-  --ring: 238 84% 67%;
-  --card: 222 47% 14%;
-  --card-foreground: 210 40% 98%;
-  --card-border: 217 33% 18%;
-  --popover: 222 47% 14%;
-  --popover-foreground: 210 40% 98%;
-  --popover-border: 217 33% 18%;
-  --primary: 238 84% 67%;
+  --background: 214 62% 11%;
+  --foreground: 220 40% 95%;
+  --border: 220 30% 20%;
+  --input: 220 30% 20%;
+  --ring: 222 82% 65%;
+  --card: 214 55% 14%;
+  --card-foreground: 220 40% 95%;
+  --card-border: 220 30% 20%;
+  --popover: 214 55% 14%;
+  --popover-foreground: 220 40% 95%;
+  --popover-border: 220 30% 20%;
+  --primary: 222 82% 65%;
   --primary-foreground: 0 0% 100%;
-  --secondary: 217 33% 18%;
-  --secondary-foreground: 210 40% 98%;
-  --muted: 217 33% 18%;
-  --muted-foreground: 215 20% 65%;
-  --accent: 238 84% 20%;
-  --accent-foreground: 238 84% 80%;
-  --destructive: 0 62% 30%;
-  --destructive-foreground: 210 40% 98%;
+  --secondary: 200 60% 50%;
+  --secondary-foreground: 0 0% 100%;
+  --muted: 220 30% 18%;
+  --muted-foreground: 220 20% 60%;
+  --accent: 222 50% 20%;
+  --accent-foreground: 222 82% 75%;
+  --destructive: 0 62% 45%;
+  --destructive-foreground: 0 0% 100%;
 }
 
 @layer base {
@@ -146,4 +146,27 @@
   body {
     @apply font-sans antialiased bg-background text-foreground;
   }
+}
+
+/* Glass card utility */
+.glass-card {
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  border: 1px solid rgba(37, 99, 235, 0.12);
+}
+
+/* Mesh gradient background */
+.mesh-bg {
+  background-color: hsl(232 100% 99%);
+  background-image:
+    radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.10) 0px, transparent 55%),
+    radial-gradient(at 100% 0%, rgba(126, 212, 253, 0.16) 0px, transparent 55%),
+    radial-gradient(at 100% 100%, rgba(37, 99, 235, 0.06) 0px, transparent 55%),
+    radial-gradient(at 0% 100%, rgba(126, 212, 253, 0.10) 0px, transparent 55%);
+}
+
+/* Premium glow */
+.premium-glow {
+  box-shadow: 0 0 24px rgba(37, 99, 235, 0.25);
 }
