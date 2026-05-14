@@ -1,0 +1,290 @@
+
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>TempMail - Luminous Clarity</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-dim": "#cbdbf5",
+                    "tertiary": "#525657",
+                    "on-tertiary-container": "#eff1f3",
+                    "surface-container-low": "#eff4ff",
+                    "inverse-primary": "#b4c5ff",
+                    "on-background": "#0b1c30",
+                    "secondary-fixed": "#c0e8ff",
+                    "on-surface": "#0b1c30",
+                    "primary-fixed-dim": "#b4c5ff",
+                    "secondary-fixed-dim": "#7bd1fa",
+                    "on-secondary": "#ffffff",
+                    "surface-variant": "#d3e4fe",
+                    "on-primary-fixed": "#00174b",
+                    "surface-container-highest": "#d3e4fe",
+                    "surface-tint": "#0053db",
+                    "on-error-container": "#93000a",
+                    "error": "#ba1a1a",
+                    "on-surface-variant": "#434655",
+                    "inverse-surface": "#213145",
+                    "error-container": "#ffdad6",
+                    "inverse-on-surface": "#eaf1ff",
+                    "surface-container": "#e5eeff",
+                    "surface-bright": "#f8f9ff",
+                    "secondary-container": "#7ed4fd",
+                    "on-error": "#ffffff",
+                    "on-tertiary-fixed": "#191c1e",
+                    "outline-variant": "#c3c6d7",
+                    "on-primary": "#ffffff",
+                    "on-secondary-fixed": "#001e2b",
+                    "tertiary-fixed-dim": "#c4c7c9",
+                    "primary": "#004ac6",
+                    "surface-container-lowest": "#ffffff",
+                    "on-primary-fixed-variant": "#003ea8",
+                    "on-secondary-fixed-variant": "#004d66",
+                    "on-tertiary-fixed-variant": "#444749",
+                    "outline": "#737686",
+                    "surface-container-high": "#dce9ff",
+                    "on-tertiary": "#ffffff",
+                    "tertiary-fixed": "#e0e3e5",
+                    "secondary": "#006686",
+                    "on-primary-container": "#eeefff",
+                    "tertiary-container": "#6b6e70",
+                    "primary-fixed": "#dbe1ff",
+                    "on-secondary-container": "#005b78",
+                    "background": "#f8f9ff",
+                    "primary-container": "#2563eb",
+                    "surface": "#f8f9ff"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-sm": "12px",
+                    "margin-mobile": "16px",
+                    "glass-padding": "32px",
+                    "stack-lg": "48px",
+                    "gutter": "24px",
+                    "container-max": "1120px",
+                    "stack-md": "24px",
+                    "base": "8px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Inter"],
+                    "address-display": ["Inter"],
+                    "body-md": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "label-lg": ["Inter"],
+                    "headline-sm": ["Inter"],
+                    "body-sm": ["Inter"],
+                    "headline-lg-mobile": ["Inter"]
+            },
+            "fontSize": {
+                    "headline-md": ["30px", {"lineHeight": "38px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "address-display": ["24px", {"lineHeight": "32px", "letterSpacing": "0.05em", "fontWeight": "500"}],
+                    "body-md": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "body-lg": ["18px", {"lineHeight": "28px", "fontWeight": "400"}],
+                    "headline-lg": ["48px", {"lineHeight": "56px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "label-lg": ["14px", {"lineHeight": "20px", "letterSpacing": "0.02em", "fontWeight": "600"}],
+                    "headline-sm": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "body-sm": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "headline-lg-mobile": ["32px", {"lineHeight": "40px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .glass-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(37, 99, 235, 0.1);
+        }
+        .mesh-gradient {
+            background-color: #f8f9ff;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(37, 99, 235, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(126, 212, 253, 0.15) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(37, 99, 235, 0.05) 0px, transparent 50%),
+                radial-gradient(at 0% 100%, rgba(126, 212, 253, 0.1) 0px, transparent 50%);
+        }
+        .premium-glow {
+            box-shadow: 0 0 20px rgba(37, 99, 235, 0.2);
+        }
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="bg-background text-on-surface mesh-gradient min-h-screen">
+<!-- Top App Bar -->
+<header class="fixed top-0 w-full z-50 bg-white/70 backdrop-blur-xl border-b border-primary/10 flex items-center justify-between px-margin-mobile h-16 md:px-stack-lg">
+<div class="flex items-center gap-2">
+<span class="font-headline-md text-headline-md font-bold tracking-tighter text-primary">TempShell</span>
+</div>
+<div class="flex items-center gap-4">
+<button class="material-symbols-outlined text-on-surface-variant hover:bg-primary/5 p-2 rounded-full transition-colors active:scale-95 duration-200">visibility_off</button>
+<button class="material-symbols-outlined text-primary hover:bg-primary/5 p-2 rounded-full transition-colors active:scale-95 duration-200">account_circle</button>
+</div>
+</header>
+<main class="pt-24 pb-32 px-margin-mobile max-w-container-max mx-auto space-y-stack-md md:space-y-stack-lg">
+<!-- Hero Section: Temporary Email Card -->
+<section class="w-full">
+<div class="glass-card rounded-xl p-glass-padding shadow-[0_8px_32px_rgba(37,99,235,0.05)] text-center space-y-stack-sm md:p-12">
+<p class="text-on-surface-variant font-label-lg text-label-lg uppercase tracking-widest">Your Temporary Address</p>
+<h1 class="font-address-display text-address-display md:text-headline-lg text-primary-container break-all">
+                    alpha.nebula_92@tmpsh.io
+                </h1>
+<div class="flex flex-wrap justify-center items-center gap-4 pt-4">
+<button class="flex items-center gap-2 bg-primary-container text-white px-6 py-3 rounded-full font-label-lg text-label-lg premium-glow hover:brightness-110 active:scale-95 transition-all duration-200">
+<span class="material-symbols-outlined text-[20px]">content_copy</span>
+                        Copy Address
+                    </button>
+<button class="flex items-center gap-2 glass-card text-primary px-6 py-3 rounded-full font-label-lg text-label-lg hover:bg-primary/5 active:scale-95 transition-all duration-200">
+<span class="material-symbols-outlined text-[20px]">refresh</span>
+                        Refresh
+                    </button>
+<button class="flex items-center gap-2 glass-card text-on-surface-variant px-6 py-3 rounded-full font-label-lg text-label-lg hover:bg-primary/5 active:scale-95 transition-all duration-200">
+<span class="material-symbols-outlined text-[20px]">edit</span>
+                        Edit
+                    </button>
+</div>
+<div class="pt-6 flex justify-center items-center gap-2">
+<div class="h-2 w-32 bg-surface-variant rounded-full overflow-hidden">
+<div class="h-full bg-primary-container w-[75%]"></div>
+</div>
+<span class="font-body-sm text-body-sm text-on-surface-variant">Expires in 44:12</span>
+</div>
+</div>
+</section>
+<!-- Premium Banner -->
+<section>
+<div class="relative overflow-hidden rounded-xl bg-primary-container p-glass-padding text-white flex flex-col md:flex-row items-center justify-between gap-6">
+<div class="relative z-10 space-y-2 text-center md:text-left">
+<h2 class="font-headline-sm text-headline-sm">Go Pro with Custom Domains</h2>
+<p class="font-body-md text-body-md opacity-90">Keep your addresses forever and use your own domain name.</p>
+</div>
+<button class="relative z-10 bg-white text-primary-container px-8 py-3 rounded-full font-label-lg text-label-lg hover:bg-surface-bright active:scale-95 transition-all duration-200">
+                    Upgrade Now
+                </button>
+<!-- Decorative element -->
+<div class="absolute -right-10 -top-10 w-40 h-40 bg-secondary-container/20 rounded-full blur-3xl"></div>
+<div class="absolute -left-10 -bottom-10 w-40 h-40 bg-white/10 rounded-full blur-2xl"></div>
+</div>
+</section>
+<!-- Inbox Section -->
+<section class="space-y-gutter">
+<div class="flex items-center justify-between">
+<h3 class="font-headline-sm text-headline-sm flex items-center gap-2">
+                    Inbox 
+                    <span class="bg-primary/10 text-primary text-[12px] px-2 py-0.5 rounded-full font-bold">3</span>
+</h3>
+<button class="text-primary font-label-lg text-label-lg hover:underline transition-all">Mark all as read</button>
+</div>
+<div class="space-y-stack-sm">
+<!-- Inbox Item 1 -->
+<div class="glass-card hover:bg-white/90 p-margin-mobile rounded-xl transition-all duration-300 group cursor-pointer flex items-center gap-4">
+<div class="relative flex-shrink-0">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-container-high border border-primary/10">
+<img class="w-full h-full object-cover" data-alt="A professional headshot of a woman with a confident expression, set against a soft-focus office background with high-key lighting. The aesthetic is clean and modern, reflecting a Luminous Clarity design system with bright, airy tones and soft shadows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD-Q2ArzzhC79UtblSWDvTc3n_T9b_fJzvmMdzcL5YLfMmbV0YMR3h8kqwz6pUV6z1kvcg4S0zVQKC3o1fW99V0eqhm0XMSu8FM0euj6btggDHALDUulXnkHZ1C_l5YYjPEzcjxts3bl6L41pj9QksEDZP52fCVeBvrAMW5c7Jhw6c5F3kJj-sQRd7vrYH8CjlW6Y2oc6RzjcJl4jnjaTPyf6ItvlTalsvPXxlXUC7Ard8vNLF4BW9206BBSnmexsTHXMcVxhRmvLw"/>
+</div>
+<div class="absolute -top-1 -right-1 w-4 h-4 bg-primary-container rounded-full border-2 border-white"></div>
+</div>
+<div class="flex-grow min-w-0">
+<div class="flex justify-between items-start">
+<span class="font-label-lg text-label-lg text-on-surface truncate">Sarah from ProductDesign</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex-shrink-0">2m ago</span>
+</div>
+<p class="font-label-lg text-label-lg text-primary truncate">Welcome to the future of privacy</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Hey there! We're excited to have you on board with our new temporary...</p>
+</div>
+</div>
+<!-- Inbox Item 2 -->
+<div class="glass-card hover:bg-white/90 p-margin-mobile rounded-xl transition-all duration-300 group cursor-pointer flex items-center gap-4">
+<div class="relative flex-shrink-0">
+<div class="w-12 h-12 rounded-full flex items-center justify-center bg-secondary-container/30 text-secondary font-bold border border-primary/10">
+                            LD
+                        </div>
+</div>
+<div class="flex-grow min-w-0">
+<div class="flex justify-between items-start">
+<span class="font-label-lg text-label-lg text-on-surface truncate">Lucid Dreams Co.</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex-shrink-0">15m ago</span>
+</div>
+<p class="font-label-lg text-label-lg text-on-surface truncate">Your subscription confirmation</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">Thank you for choosing Lucid Dreams for your creative journey. Please verify...</p>
+</div>
+</div>
+<!-- Inbox Item 3 -->
+<div class="glass-card hover:bg-white/90 p-margin-mobile rounded-xl transition-all duration-300 group cursor-pointer flex items-center gap-4">
+<div class="relative flex-shrink-0">
+<div class="w-12 h-12 rounded-full overflow-hidden bg-surface-container-high border border-primary/10">
+<img class="w-full h-full object-cover" data-alt="A sharp, modern portrait of a man in a minimalist grey sweater, illuminated by bright, cool-toned side lighting. The background is a clean, neutral studio setting that aligns with the premium Luminous Clarity aesthetic, emphasizing crisp details and soft, luminous shadows." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAh2W5Nz5ZYHzNte9Z7IFExIA6j3XGUAlWjL_qk-v8kd1FpcsRc235hyfKw41EkoBchaDsjRl6UaXmxGVrSDMBxHLcBP0fOXQQuofYe1pr0x15wdSWQOJgOGhrb4BtlukTTdcd7mEvNSlhqW4G7UvVH5nz0oxZobTKfdam98GCuoIs543Rrb_Zujt58WIr3Qxx2NvufFddEqRRJkok7Jjd-ei_cfh4wl6P-zbtpLpGmd5oXH5m-k-7WltOurFtabjPS3RgpFVdoOrE"/>
+</div>
+</div>
+<div class="flex-grow min-w-0">
+<div class="flex justify-between items-start">
+<span class="font-label-lg text-label-lg text-on-surface truncate">David Wilson</span>
+<span class="font-body-sm text-body-sm text-on-surface-variant flex-shrink-0">1h ago</span>
+</div>
+<p class="font-label-lg text-label-lg text-on-surface truncate">Access to shared files</p>
+<p class="font-body-sm text-body-sm text-on-surface-variant truncate">David has shared 'Project_Alpha_Final.pdf' with you via secure cloud...</p>
+</div>
+</div>
+</div>
+</section>
+<!-- Bento Grid Insights (Optional Visual Flourish) -->
+<section class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<div class="glass-card rounded-xl p-6 space-y-2">
+<span class="material-symbols-outlined text-primary">security</span>
+<h4 class="font-label-lg text-label-lg">Secure Layer</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">End-to-end encrypted temporary storage for all incoming mail.</p>
+</div>
+<div class="glass-card rounded-xl p-6 space-y-2">
+<span class="material-symbols-outlined text-primary">speed</span>
+<h4 class="font-label-lg text-label-lg">Real-time Sync</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Instant notifications as soon as an email hits your temporary inbox.</p>
+</div>
+<div class="glass-card rounded-xl p-6 space-y-2">
+<span class="material-symbols-outlined text-primary">auto_delete</span>
+<h4 class="font-label-lg text-label-lg">Auto Wipe</h4>
+<p class="font-body-sm text-body-sm text-on-surface-variant">Complete data deletion upon session expiry for ultimate privacy.</p>
+</div>
+</section>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 left-0 w-full h-20 z-50 flex justify-around items-center px-4 pb-safe bg-white/80 backdrop-blur-2xl border-t border-primary/5 shadow-[0_-10px_40px_rgba(37,99,235,0.08)]">
+<a class="flex flex-col items-center justify-center text-primary bg-secondary-container/30 rounded-full px-4 py-1 transition-all active:scale-90 duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="inbox" style="font-variation-settings: 'FILL' 1;">inbox</span>
+<span class="font-label-lg text-label-lg">Inbox</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary/80 transition-all active:scale-90 duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="shield">shield</span>
+<span class="font-label-lg text-label-lg">Privacy</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary/80 transition-all active:scale-90 duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="history">history</span>
+<span class="font-label-lg text-label-lg">History</span>
+</a>
+<a class="flex flex-col items-center justify-center text-on-surface-variant/60 hover:text-primary/80 transition-all active:scale-90 duration-300" href="#">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+<span class="font-label-lg text-label-lg">Settings</span>
+</a>
+</nav>
+</body></html>

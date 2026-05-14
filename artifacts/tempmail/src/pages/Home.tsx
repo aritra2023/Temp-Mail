@@ -1,10 +1,9 @@
 import { useState } from "react";
-import { format, formatDistanceToNow } from "date-fns";
+import { formatDistanceToNow } from "date-fns";
 import { motion, AnimatePresence } from "framer-motion";
 import {
-  Copy, RefreshCw, Mail, Inbox, ChevronRight, Check,
-  Shield, Zap, Shuffle, Pencil, Trash2, Plus, Minus, X,
-  Lock, Wifi, Eraser,
+  Copy, RefreshCw, Mail, Check, Plus, Minus, X, Pencil,
+  ShieldCheck, Zap, Eraser, EyeOff, UserCircle2, Shuffle, Trash2,
 } from "lucide-react";
 import {
   useGenerateTag,
@@ -19,48 +18,30 @@ import { EmailDialog } from "@/components/email-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useQueryClient } from "@tanstack/react-query";
 
-function TempMailLogo() {
-  return (
-    <div className="flex items-center gap-2.5">
-      <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="32" height="32" rx="8" fill="hsl(222 100% 39%)" />
-        <rect x="6" y="10" width="20" height="13" rx="2.5" fill="white" fillOpacity="0.95" />
-        <path d="M6 12L16 18.5L26 12" stroke="hsl(222 100% 39%)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-        <circle cx="24" cy="9" r="2.5" fill="hsl(200 100% 70%)" />
-        <circle cx="24" cy="9" r="1.2" fill="white" />
-      </svg>
-      <span className="text-xl font-bold tracking-tight" style={{ color: "hsl(222 100% 39%)" }}>
-        TempMail
-      </span>
-    </div>
-  );
-}
-
+/* ─── helpers ─── */
 function copyToClipboard(text: string): Promise<boolean> {
   if (navigator.clipboard && window.isSecureContext) {
     return navigator.clipboard.writeText(text).then(() => true).catch(() => false);
   }
-  const textarea = document.createElement("textarea");
-  textarea.value = text;
-  textarea.style.position = "fixed";
-  textarea.style.left = "-9999px";
-  textarea.style.top = "-9999px";
-  document.body.appendChild(textarea);
-  textarea.focus();
-  textarea.select();
+  const ta = document.createElement("textarea");
+  ta.value = text;
+  ta.style.cssText = "position:fixed;left:-9999px;top:-9999px";
+  document.body.appendChild(ta);
+  ta.select();
   const ok = document.execCommand("copy");
-  document.body.removeChild(textarea);
+  document.body.removeChild(ta);
   return Promise.resolve(ok);
 }
 
+/* ─── static data ─── */
 const FEATURES = [
   {
-    icon: Lock,
+    icon: ShieldCheck,
     title: "Secure Layer",
     desc: "End-to-end encrypted temporary storage for all incoming mail.",
   },
   {
-    icon: Wifi,
+    icon: Zap,
     title: "Real-time Sync",
     desc: "Instant updates as soon as an email hits your temporary inbox.",
   },
@@ -85,39 +66,40 @@ const FAQ_ITEMS = [
     a: "No — tempmail is receive-only. You can only receive emails sent to your temporary address.",
   },
   {
-    q: "What does 'Change' do?",
-    a: "Change lets you set a custom tag. For example, typing 'mytest' gives you esl4f.mytest@inbox.testmail.app.",
+    q: "What does 'Edit' do?",
+    a: "Edit lets you set a custom tag. For example, typing 'mytest' gives you esl4f.mytest@inbox.testmail.app.",
   },
   {
     q: "Is my data private?",
-    a: "Yes. We do not store any emails on our servers. Emails are fetched directly via API and displayed only in your browser.",
+    a: "Yes. We do not store any emails on our servers. Emails are fetched directly via the API and displayed only in your browser.",
   },
 ];
 
+/* ─── FAQ accordion ─── */
 function FaqItem({ q, a }: { q: string; a: string }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="border-b border-blue-100 last:border-0">
       <button
-        className="w-full flex items-center justify-between gap-4 py-4 text-left group"
+        className="w-full flex items-center justify-between gap-4 py-[18px] text-left group"
         onClick={() => setOpen((v) => !v)}
       >
-        <span className="font-semibold text-sm sm:text-base" style={{ color: "hsl(214 62% 11%)" }}>{q}</span>
-        <span className="shrink-0 w-6 h-6 rounded-full border border-blue-200 flex items-center justify-center text-blue-400 group-hover:border-blue-400 group-hover:text-blue-600 transition-colors">
+        <span className="font-semibold text-[15px] text-[#0b1c30]">{q}</span>
+        <span className="shrink-0 w-6 h-6 rounded-full border border-blue-200 flex items-center justify-center text-blue-400 group-hover:border-blue-500 group-hover:text-blue-600 transition-colors">
           {open ? <Minus className="w-3 h-3" /> : <Plus className="w-3 h-3" />}
         </span>
       </button>
       <AnimatePresence initial={false}>
         {open && (
           <motion.div
-            key="a"
+            key="ans"
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: "auto", opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.2 }}
             className="overflow-hidden"
           >
-            <p className="pb-4 text-sm leading-relaxed" style={{ color: "hsl(225 18% 40%)" }}>{a}</p>
+            <p className="pb-4 text-sm leading-relaxed text-[#434655]">{a}</p>
           </motion.div>
         )}
       </AnimatePresence>
@@ -125,25 +107,43 @@ function FaqItem({ q, a }: { q: string; a: string }) {
   );
 }
 
+/* ─── avatar ─── */
+function Avatar({ from }: { from: string }) {
+  const letter = from.charAt(0).toUpperCase();
+  const colors = [
+    "bg-blue-100 text-blue-700",
+    "bg-teal-100 text-teal-700",
+    "bg-purple-100 text-purple-700",
+    "bg-amber-100 text-amber-700",
+    "bg-rose-100 text-rose-700",
+  ];
+  const color = colors[letter.charCodeAt(0) % colors.length];
+  return (
+    <div className={`relative w-12 h-12 rounded-full flex items-center justify-center font-bold text-base border border-blue-100 shrink-0 ${color}`}>
+      {letter}
+      <span className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full bg-[#2563eb] border-2 border-white" />
+    </div>
+  );
+}
+
+/* ─── main page ─── */
 export default function Home() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [copied, setCopied] = useState(false);
   const [selectedEmailId, setSelectedEmailId] = useState<string | null>(null);
-  const [showChangeInput, setShowChangeInput] = useState(false);
-  const [customTagInput, setCustomTagInput] = useState("");
+  const [showEdit, setShowEdit] = useState(false);
+  const [customTag, setCustomTag] = useState("");
 
   const { data: tagData, isPending: isGenerating, refetch: generateNewTag } = useGenerateTag({
     query: { staleTime: Infinity, refetchOnWindowFocus: false, queryKey: getGenerateTagQueryKey() },
   });
-
   const tag = tagData?.tag;
   const emailAddress = tagData?.email;
 
   const { data: namespaceData } = useGetNamespace({
     query: { staleTime: Infinity, refetchOnWindowFocus: false, queryKey: getGetNamespaceQueryKey() },
   });
-
   const namespace = namespaceData?.namespace ?? "esl4f";
 
   const {
@@ -169,8 +169,23 @@ export default function Home() {
     if (!emailAddress) return;
     const ok = await copyToClipboard(emailAddress);
     setCopied(true);
-    toast({ title: ok ? "Address copied!" : "Copy manually", description: ok ? "Ready to paste anywhere." : emailAddress });
+    toast({ title: ok ? "Copied!" : "Copy manually", description: ok ? "Address copied to clipboard." : emailAddress });
     setTimeout(() => setCopied(false), 2500);
+  };
+
+  const handleRefresh = () => { if (tag) refetchInbox(); };
+
+  const handleEditSubmit = () => {
+    const t = customTag.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!t) { toast({ title: "Enter a valid tag" }); return; }
+    queryClient.removeQueries({ queryKey: getGetInboxQueryKey({ tag: tag || "" }) });
+    queryClient.setQueryData(getGenerateTagQueryKey(), {
+      tag: t,
+      email: `${namespace}.${t}@inbox.testmail.app`,
+    });
+    setShowEdit(false);
+    setCustomTag("");
+    toast({ title: "Address changed!" });
   };
 
   const handleRandom = () => {
@@ -182,155 +197,132 @@ export default function Home() {
   const handleDelete = () => {
     queryClient.removeQueries({ queryKey: getGetInboxQueryKey({ tag: tag || "" }) });
     generateNewTag();
-    toast({ title: "Inbox deleted", description: "A fresh address has been generated." });
-  };
-
-  const handleChangeSubmit = () => {
-    const trimmed = customTagInput.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
-    if (!trimmed) { toast({ title: "Enter a valid tag" }); return; }
-    queryClient.removeQueries({ queryKey: getGetInboxQueryKey({ tag: tag || "" }) });
-    const newEmail = `${namespace}.${trimmed}@inbox.testmail.app`;
-    queryClient.setQueryData(getGenerateTagQueryKey(), { tag: trimmed, email: newEmail });
-    setShowChangeInput(false);
-    setCustomTagInput("");
-    toast({ title: "Address changed", description: newEmail });
+    toast({ title: "Inbox cleared", description: "A fresh address has been generated." });
   };
 
   return (
-    <div className="min-h-screen w-full mesh-bg flex flex-col">
+    <div className="min-h-screen mesh-bg text-[#0b1c30]">
 
-      {/* Navbar */}
-      <header className="fixed top-0 w-full z-50 bg-white/70 backdrop-blur-xl border-b border-blue-100">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
-          <TempMailLogo />
-          <div className="flex items-center gap-2">
-            {namespaceData?.namespace && (
-              <span className="hidden sm:inline-flex text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-600 border border-blue-100">
-                ns: {namespaceData.namespace}
-              </span>
-            )}
-          </div>
+      {/* ── Header ── */}
+      <header className="fixed top-0 w-full z-50 bg-white/70 backdrop-blur-xl border-b border-[#2563eb]/10 h-16 flex items-center justify-between px-4 md:px-8">
+        <div className="flex items-center gap-2">
+          <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="28" height="28" rx="7" fill="#004ac6" />
+            <rect x="5" y="9" width="18" height="11" rx="2" fill="white" fillOpacity="0.95" />
+            <path d="M5 11L14 16.5L23 11" stroke="#004ac6" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+          <span className="text-lg font-bold tracking-tight text-[#004ac6]">TempMail</span>
+        </div>
+        <div className="flex items-center gap-1">
+          <button
+            onClick={handleRandom}
+            disabled={isGenerating}
+            title="Random address"
+            className="p-2 rounded-full text-[#434655] hover:bg-[#004ac6]/5 transition-colors active:scale-95"
+          >
+            <Shuffle className="w-5 h-5" />
+          </button>
+          <button
+            onClick={handleDelete}
+            disabled={isGenerating}
+            title="Delete inbox"
+            className="p-2 rounded-full text-[#434655] hover:bg-red-50 hover:text-red-500 transition-colors active:scale-95"
+          >
+            <Trash2 className="w-5 h-5" />
+          </button>
         </div>
       </header>
 
-      <main className="flex-1 w-full pt-24 pb-12">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 space-y-5">
+      {/* ── Main ── */}
+      <main className="pt-24 pb-12 px-4 md:px-8 max-w-[860px] mx-auto space-y-6">
 
-          {/* Address card */}
-          <div className="glass-card rounded-2xl shadow-[0_8px_32px_rgba(37,99,235,0.06)] text-center overflow-hidden">
-            <div className="px-6 pt-8 pb-6 space-y-4">
-              <p className="text-xs font-semibold uppercase tracking-widest text-blue-400">
-                Your Temporary Address
-              </p>
+        {/* Address card */}
+        <section>
+          <div className="glass-card rounded-xl shadow-[0_8px_32px_rgba(37,99,235,0.05)] text-center px-8 py-10 space-y-3">
+            <p className="text-xs font-semibold uppercase tracking-widest text-[#434655]">
+              Your Temporary Address
+            </p>
 
-              {isGenerating ? (
-                <Skeleton className="h-10 w-72 mx-auto rounded-xl" />
-              ) : (
-                <motion.div
-                  key={emailAddress}
-                  initial={{ opacity: 0, y: 6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="font-mono text-xl sm:text-2xl font-semibold break-all select-all"
-                  style={{ color: "hsl(222 100% 39%)" }}
-                  data-testid="text-email-address"
-                >
-                  {emailAddress}
-                </motion.div>
-              )}
+            {isGenerating ? (
+              <Skeleton className="h-10 w-64 mx-auto rounded-lg" />
+            ) : (
+              <motion.h1
+                key={emailAddress}
+                initial={{ opacity: 0, y: 5 }}
+                animate={{ opacity: 1, y: 0 }}
+                className="font-mono text-2xl sm:text-3xl font-semibold text-[#2563eb] break-all select-all tracking-wide"
+                data-testid="text-email-address"
+              >
+                {emailAddress}
+              </motion.h1>
+            )}
 
-              {/* Pill action buttons */}
-              <div className="flex flex-wrap justify-center gap-3 pt-2">
-                <button
-                  onClick={handleCopy}
-                  disabled={!emailAddress || isGenerating}
-                  data-testid="button-copy-address"
-                  className="premium-glow flex items-center gap-2 text-white px-6 py-2.5 rounded-full text-sm font-semibold transition-all hover:brightness-110 active:scale-95 disabled:opacity-40"
-                  style={{ background: "hsl(222 100% 39%)" }}
-                >
-                  {copied ? <Check className="w-4 h-4" /> : <Copy className="w-4 h-4" />}
-                  {copied ? "Copied!" : "Copy Address"}
-                </button>
-                <button
-                  onClick={() => refetchInbox()}
-                  disabled={isRefetching || !tag}
-                  data-testid="button-refresh-inbox"
-                  className="glass-card flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all hover:bg-blue-50 active:scale-95 disabled:opacity-40"
-                  style={{ color: "hsl(222 100% 39%)" }}
-                >
-                  <RefreshCw className={`w-4 h-4 ${isRefetching ? "animate-spin" : ""}`} />
-                  Refresh
-                </button>
-                <button
-                  onClick={() => setShowChangeInput((v) => !v)}
-                  disabled={isGenerating}
-                  data-testid="button-change-address"
-                  className="glass-card flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all hover:bg-blue-50 active:scale-95 disabled:opacity-40"
-                  style={{ color: "hsl(225 18% 40%)" }}
-                >
-                  <Pencil className="w-4 h-4" />
-                  Edit
-                </button>
-                <button
-                  onClick={handleRandom}
-                  disabled={isGenerating}
-                  data-testid="button-random-address"
-                  className="glass-card flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all hover:bg-blue-50 active:scale-95 disabled:opacity-40"
-                  style={{ color: "hsl(225 18% 40%)" }}
-                >
-                  <Shuffle className="w-4 h-4" />
-                  Random
-                </button>
-                <button
-                  onClick={handleDelete}
-                  disabled={isGenerating}
-                  data-testid="button-delete-address"
-                  className="glass-card flex items-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold transition-all hover:bg-red-50 active:scale-95 disabled:opacity-40 text-red-500"
-                >
-                  <Trash2 className="w-4 h-4" />
-                  Delete
-                </button>
-              </div>
+            {/* 3 action buttons */}
+            <div className="flex flex-wrap justify-center items-center gap-3 pt-3">
+              <button
+                onClick={handleCopy}
+                disabled={!emailAddress || isGenerating}
+                data-testid="button-copy-address"
+                className="premium-glow flex items-center gap-2 bg-[#2563eb] text-white px-6 py-2.5 rounded-full text-sm font-semibold hover:brightness-110 active:scale-95 transition-all duration-200 disabled:opacity-40"
+              >
+                {copied ? <Check className="w-[18px] h-[18px]" /> : <Copy className="w-[18px] h-[18px]" />}
+                {copied ? "Copied!" : "Copy Address"}
+              </button>
+              <button
+                onClick={handleRefresh}
+                disabled={isRefetching || !tag}
+                data-testid="button-refresh-inbox"
+                className="glass-card flex items-center gap-2 text-[#004ac6] px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-[#004ac6]/5 active:scale-95 transition-all duration-200 disabled:opacity-40"
+              >
+                <RefreshCw className={`w-[18px] h-[18px] ${isRefetching ? "animate-spin" : ""}`} />
+                Refresh
+              </button>
+              <button
+                onClick={() => setShowEdit((v) => !v)}
+                disabled={isGenerating}
+                data-testid="button-edit-address"
+                className="glass-card flex items-center gap-2 text-[#434655] px-6 py-2.5 rounded-full text-sm font-semibold hover:bg-[#004ac6]/5 active:scale-95 transition-all duration-200 disabled:opacity-40"
+              >
+                <Pencil className="w-[18px] h-[18px]" />
+                Edit
+              </button>
             </div>
 
-            {/* Change input slide */}
+            {/* Inline edit input */}
             <AnimatePresence>
-              {showChangeInput && (
+              {showEdit && (
                 <motion.div
                   initial={{ height: 0, opacity: 0 }}
                   animate={{ height: "auto", opacity: 1 }}
                   exit={{ height: 0, opacity: 0 }}
                   transition={{ duration: 0.18 }}
-                  className="overflow-hidden border-t border-blue-100"
+                  className="overflow-hidden pt-2"
                 >
-                  <div className="px-6 py-4 bg-blue-50/60 flex flex-col sm:flex-row items-start sm:items-center gap-3">
+                  <div className="flex flex-col sm:flex-row items-center gap-2 max-w-sm mx-auto">
                     <div className="flex-1 flex items-center gap-1 bg-white border border-blue-200 rounded-full px-4 py-2 w-full">
                       <span className="text-xs text-blue-300 font-mono shrink-0">{namespace}.</span>
                       <input
                         autoFocus
                         type="text"
-                        placeholder="custom-tag"
-                        value={customTagInput}
-                        onChange={(e) => setCustomTagInput(e.target.value)}
-                        onKeyDown={(e) => e.key === "Enter" && handleChangeSubmit()}
-                        className="flex-1 text-sm font-mono outline-none bg-transparent min-w-0"
-                        style={{ color: "hsl(214 62% 11%)" }}
+                        placeholder="your-tag"
+                        value={customTag}
+                        onChange={(e) => setCustomTag(e.target.value)}
+                        onKeyDown={(e) => e.key === "Enter" && handleEditSubmit()}
+                        className="flex-1 text-sm font-mono outline-none bg-transparent text-[#0b1c30] placeholder-blue-300 min-w-0"
                         data-testid="input-custom-tag"
                       />
-                      <span className="text-xs text-blue-300 font-mono shrink-0">@inbox.testmail.app</span>
                     </div>
-                    <div className="flex gap-2 w-full sm:w-auto">
+                    <div className="flex gap-2">
                       <button
-                        onClick={handleChangeSubmit}
-                        className="flex-1 sm:flex-none text-white px-5 py-2 rounded-full text-sm font-semibold transition-all hover:brightness-110"
-                        style={{ background: "hsl(222 100% 39%)" }}
-                        data-testid="button-change-submit"
+                        onClick={handleEditSubmit}
+                        className="bg-[#2563eb] text-white px-5 py-2 rounded-full text-sm font-semibold hover:brightness-110 transition-all"
+                        data-testid="button-edit-submit"
                       >
                         Apply
                       </button>
                       <button
-                        onClick={() => { setShowChangeInput(false); setCustomTagInput(""); }}
-                        className="glass-card px-3 py-2 rounded-full text-sm text-gray-400 hover:text-gray-600 transition-colors"
-                        data-testid="button-change-cancel"
+                        onClick={() => { setShowEdit(false); setCustomTag(""); }}
+                        className="glass-card px-3 py-2 rounded-full text-gray-400 hover:text-gray-600 transition-colors"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -340,158 +332,142 @@ export default function Home() {
               )}
             </AnimatePresence>
           </div>
+        </section>
 
-          {/* Inbox */}
-          <div className="glass-card rounded-2xl shadow-[0_8px_32px_rgba(37,99,235,0.06)] overflow-hidden">
-            <div className="flex items-center justify-between px-5 py-4 border-b border-blue-100">
-              <h3 className="font-bold text-lg flex items-center gap-2" style={{ color: "hsl(214 62% 11%)" }}>
-                Inbox
-                {!isInboxPending && (
-                  <span className="text-xs bg-blue-100 font-bold px-2 py-0.5 rounded-full" style={{ color: "hsl(222 100% 39%)" }}>
-                    {totalCount}
-                  </span>
-                )}
-              </h3>
-              {emails.length > 0 && (
-                <button className="text-sm font-semibold hover:underline" style={{ color: "hsl(222 100% 39%)" }}>
-                  Mark all as read
-                </button>
+        {/* Inbox */}
+        <section className="space-y-3">
+          <div className="flex items-center justify-between px-1">
+            <h3 className="text-2xl font-bold flex items-center gap-2 text-[#0b1c30]">
+              Inbox
+              {!isInboxPending && (
+                <span className="bg-[#004ac6]/10 text-[#004ac6] text-xs px-2.5 py-0.5 rounded-full font-bold">
+                  {totalCount}
+                </span>
               )}
-            </div>
-
-            <div className="divide-y divide-blue-50">
-              {isInboxPending && !!tag ? (
-                Array.from({ length: 3 }).map((_, i) => (
-                  <div key={i} className="flex items-center gap-4 px-5 py-4">
-                    <Skeleton className="h-12 w-12 rounded-full shrink-0" />
-                    <div className="space-y-2 flex-1">
-                      <Skeleton className="h-3.5 w-1/3" />
-                      <Skeleton className="h-3 w-1/2" />
-                      <Skeleton className="h-3 w-3/4" />
-                    </div>
-                  </div>
-                ))
-              ) : emails.length === 0 ? (
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  className="py-14 flex flex-col items-center justify-center text-center gap-4 px-6"
-                >
-                  <div className="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center">
-                    <Mail className="w-7 h-7 text-blue-300" />
-                  </div>
-                  <div>
-                    <p className="font-semibold text-lg" style={{ color: "hsl(214 62% 11%)" }}>Waiting for emails...</p>
-                    <p className="text-sm mt-1 max-w-xs mx-auto" style={{ color: "hsl(225 18% 40%)" }}>
-                      Send something to your address above and it will appear here.
-                    </p>
-                  </div>
-                  <span className="text-xs px-3 py-1.5 rounded-full bg-blue-50 text-blue-400 border border-blue-100">
-                    Auto-refreshes every 10 seconds
-                  </span>
-                </motion.div>
-              ) : (
-                <AnimatePresence>
-                  {emails.map((email, index) => (
-                    <motion.div
-                      key={email.id}
-                      initial={{ opacity: 0, y: 6 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      transition={{ delay: index * 0.04 }}
-                    >
-                      <div
-                        className="flex items-center gap-4 px-5 py-4 hover:bg-white/60 cursor-pointer transition-all group"
-                        onClick={() => setSelectedEmailId(email.id)}
-                        data-testid={`card-email-${email.id}`}
-                      >
-                        {/* Avatar */}
-                        <div className="relative shrink-0">
-                          <div className="w-12 h-12 rounded-full bg-blue-100 border border-blue-200 flex items-center justify-center text-blue-700 font-bold text-base">
-                            {email.from.charAt(0).toUpperCase()}
-                          </div>
-                          <div className="absolute -top-0.5 -right-0.5 w-3.5 h-3.5 rounded-full border-2 border-white" style={{ background: "hsl(222 100% 39%)" }} />
-                        </div>
-
-                        <div className="flex-1 min-w-0">
-                          <div className="flex items-start justify-between gap-2">
-                            <span className="font-semibold text-sm truncate" style={{ color: "hsl(214 62% 11%)" }}>
-                              {email.from}
-                            </span>
-                            <span className="text-xs shrink-0" style={{ color: "hsl(225 18% 40%)" }}>
-                              {formatDistanceToNow(email.timestamp, { addSuffix: true })}
-                            </span>
-                          </div>
-                          <p className="text-sm font-semibold truncate" style={{ color: "hsl(222 100% 39%)" }}>
-                            {email.subject || "No Subject"}
-                          </p>
-                          <p className="text-xs truncate mt-0.5" style={{ color: "hsl(225 18% 40%)" }}>
-                            {email.text ? email.text.slice(0, 80) : "No preview available..."}
-                          </p>
-                        </div>
-
-                        <ChevronRight className="w-4 h-4 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity text-blue-300" />
-                      </div>
-                    </motion.div>
-                  ))}
-                </AnimatePresence>
-              )}
-            </div>
+            </h3>
+            {emails.length > 0 && (
+              <button className="text-sm font-semibold text-[#004ac6] hover:underline transition-all">
+                Mark all as read
+              </button>
+            )}
           </div>
 
-          {/* Features */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-            {FEATURES.map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="glass-card rounded-2xl p-5 space-y-2 shadow-[0_4px_16px_rgba(37,99,235,0.04)]">
-                <div className="w-10 h-10 rounded-xl bg-blue-50 border border-blue-100 flex items-center justify-center">
-                  <Icon className="w-5 h-5 text-blue-500" />
+          {isInboxPending && !!tag ? (
+            <div className="space-y-3">
+              {Array.from({ length: 3 }).map((_, i) => (
+                <div key={i} className="glass-card rounded-xl p-4 flex items-center gap-4">
+                  <Skeleton className="h-12 w-12 rounded-full shrink-0" />
+                  <div className="space-y-2 flex-1">
+                    <Skeleton className="h-3.5 w-1/3" />
+                    <Skeleton className="h-3 w-1/2" />
+                    <Skeleton className="h-3 w-3/4" />
+                  </div>
+                  <Skeleton className="h-3 w-10 shrink-0" />
                 </div>
-                <p className="font-semibold text-sm" style={{ color: "hsl(214 62% 11%)" }}>{title}</p>
-                <p className="text-xs leading-relaxed" style={{ color: "hsl(225 18% 40%)" }}>{desc}</p>
-              </div>
-            ))}
-          </div>
-
-          {/* FAQ */}
-          <div className="pt-2">
-            <h2 className="text-xl font-bold mb-4" style={{ color: "hsl(214 62% 11%)" }}>
-              Frequently asked questions
-            </h2>
-            <div className="glass-card rounded-2xl px-6 shadow-[0_4px_16px_rgba(37,99,235,0.04)]">
-              {FAQ_ITEMS.map((item) => (
-                <FaqItem key={item.q} q={item.q} a={item.a} />
               ))}
             </div>
-          </div>
+          ) : emails.length === 0 ? (
+            <div className="glass-card rounded-xl py-14 flex flex-col items-center justify-center text-center gap-4 px-6">
+              <div className="w-16 h-16 rounded-2xl bg-blue-50 flex items-center justify-center">
+                <Mail className="w-7 h-7 text-blue-300" />
+              </div>
+              <div>
+                <p className="font-semibold text-lg text-[#0b1c30]">Waiting for emails...</p>
+                <p className="text-sm mt-1 max-w-xs mx-auto text-[#434655]">
+                  Send something to your address above and it will appear here.
+                </p>
+              </div>
+              <span className="text-xs px-3 py-1.5 rounded-full bg-blue-50 text-blue-400 border border-blue-100">
+                Auto-refreshes every 10 seconds
+              </span>
+            </div>
+          ) : (
+            <AnimatePresence>
+              {emails.map((email, index) => (
+                <motion.div
+                  key={email.id}
+                  initial={{ opacity: 0, y: 8 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.04 }}
+                >
+                  <div
+                    className="glass-card hover:bg-white/90 rounded-xl p-4 transition-all duration-300 cursor-pointer flex items-center gap-4 group"
+                    onClick={() => setSelectedEmailId(email.id)}
+                    data-testid={`card-email-${email.id}`}
+                  >
+                    <Avatar from={email.from} />
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-start justify-between gap-2">
+                        <span className="font-semibold text-sm text-[#0b1c30] truncate">
+                          {email.from}
+                        </span>
+                        <span className="text-xs text-[#434655] shrink-0">
+                          {formatDistanceToNow(email.timestamp, { addSuffix: true })}
+                        </span>
+                      </div>
+                      <p className="text-sm font-semibold text-[#2563eb] truncate">
+                        {email.subject || "No Subject"}
+                      </p>
+                      <p className="text-xs text-[#434655] truncate mt-0.5">
+                        {email.text ? email.text.slice(0, 90) : "No preview available..."}
+                      </p>
+                    </div>
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+          )}
+        </section>
 
-          {/* Feature pills — mobile only */}
-          <div className="flex sm:hidden items-center justify-center gap-2 text-xs whitespace-nowrap" style={{ color: "hsl(225 18% 40%)" }}>
-            <span>Instant</span>
-            <span className="text-blue-200">|</span>
-            <span>No signup</span>
-            <span className="text-blue-200">|</span>
-            <span>Auto-refresh 10s</span>
-          </div>
+        {/* Features grid */}
+        <section className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
+          {FEATURES.map(({ icon: Icon, title, desc }) => (
+            <div key={title} className="glass-card rounded-xl p-5 space-y-3">
+              <div className="w-10 h-10 rounded-xl bg-[#dce9ff] flex items-center justify-center">
+                <Icon className="w-5 h-5 text-[#004ac6]" />
+              </div>
+              <div>
+                <p className="font-semibold text-[15px] text-[#0b1c30]">{title}</p>
+                <p className="text-sm text-[#434655] leading-relaxed mt-1">{desc}</p>
+              </div>
+            </div>
+          ))}
+        </section>
 
-        </div>
+        {/* FAQ */}
+        <section className="pt-2">
+          <h2 className="text-xl font-bold text-[#0b1c30] mb-4">Frequently asked questions</h2>
+          <div className="glass-card rounded-xl px-6">
+            {FAQ_ITEMS.map((item) => (
+              <FaqItem key={item.q} q={item.q} a={item.a} />
+            ))}
+          </div>
+        </section>
+
       </main>
 
       {/* Footer */}
-      <footer className="w-full border-t border-blue-100 bg-white/70 backdrop-blur-xl mt-auto">
-        <div className="max-w-4xl mx-auto px-4 sm:px-6 py-6">
-          <div className="flex flex-col sm:flex-row items-center justify-between gap-3">
-            <TempMailLogo />
-            <p className="text-sm text-center" style={{ color: "hsl(225 18% 40%)" }}>
-              Powered by{" "}
-              <a href="https://testmail.app" target="_blank" rel="noopener noreferrer" className="font-semibold hover:underline" style={{ color: "hsl(222 100% 39%)" }}>
-                testmail.app
-              </a>
-              {" "}· Free disposable email addresses for everyone.
-            </p>
-            <div className="flex items-center gap-4 text-xs" style={{ color: "hsl(225 18% 40%)" }}>
-              <span>No data stored</span>
-              <span>|</span>
-              <span>Privacy first</span>
-            </div>
+      <footer className="border-t border-[#2563eb]/10 bg-white/70 backdrop-blur-xl">
+        <div className="max-w-[860px] mx-auto px-4 md:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <svg width="22" height="22" viewBox="0 0 28 28" fill="none">
+              <rect width="28" height="28" rx="7" fill="#004ac6" />
+              <rect x="5" y="9" width="18" height="11" rx="2" fill="white" fillOpacity="0.95" />
+              <path d="M5 11L14 16.5L23 11" stroke="#004ac6" strokeWidth="1.8" strokeLinecap="round" />
+            </svg>
+            <span className="text-sm font-bold text-[#004ac6]">TempMail</span>
+          </div>
+          <p className="text-sm text-[#434655] text-center">
+            Powered by{" "}
+            <a href="https://testmail.app" target="_blank" rel="noopener noreferrer" className="font-semibold text-[#004ac6] hover:underline">
+              testmail.app
+            </a>
+            {" "}· Free disposable email for everyone.
+          </p>
+          <div className="flex items-center gap-3 text-xs text-[#434655]">
+            <span>No data stored</span>
+            <span>·</span>
+            <span>Privacy first</span>
           </div>
         </div>
       </footer>
