@@ -18,13 +18,24 @@ import { useQueryClient } from "@tanstack/react-query";
 
 function TempMailLogo() {
   return (
-    <div className="flex items-center gap-2.5">
-      <div className="w-9 h-9 rounded-xl bg-primary flex items-center justify-center shadow-sm">
-        <Mail className="w-5 h-5 text-white" />
+    <div className="flex items-center gap-3">
+      {/* Custom SVG logo mark */}
+      <svg width="36" height="36" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="36" height="36" rx="10" fill="hsl(238 84% 67%)" />
+        {/* Envelope body */}
+        <rect x="7" y="11" width="22" height="15" rx="2.5" fill="white" fillOpacity="0.95" />
+        {/* Envelope flap / V crease */}
+        <path d="M7 13.5L18 20.5L29 13.5" stroke="hsl(238 84% 67%)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+        {/* Small sparkle dot top-right */}
+        <circle cx="27" cy="10" r="3" fill="hsl(238 84% 85%)" />
+        <circle cx="27" cy="10" r="1.5" fill="white" />
+      </svg>
+      <div className="flex flex-col leading-none">
+        <span className="text-lg font-extrabold tracking-tight text-foreground">
+          temp<span className="text-primary">mail</span>
+        </span>
+        <span className="text-[10px] font-medium text-muted-foreground tracking-widest uppercase">Disposable Inbox</span>
       </div>
-      <span className="text-xl font-extrabold tracking-tight text-foreground">
-        temp<span className="text-primary">mail</span>
-      </span>
     </div>
   );
 }
@@ -327,7 +338,7 @@ export default function Home() {
               >
                 testmail.app
               </a>
-              {" "}— Free disposable email addresses for everyone.
+              {" "}· Free disposable email addresses for everyone.
             </p>
             <div className="flex items-center gap-4 text-xs text-muted-foreground">
               <span>No data stored</span>
